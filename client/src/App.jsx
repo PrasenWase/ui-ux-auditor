@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+import Navbar from './components/Navbar';
+import UrlForm from './components/UrlForm';
+import AnalysisLoader from './components/AnalysisLoader';
+import ScoreCard from './components/ScoreCard';
+import DomStatsGrid from './components/DomStatsGrid';
+import ScreenshotPreview from './components/ScreenshotPreview';
+import IssuesList from './components/IssuesList';
+import StrengthsList from './components/StrengthsList';
+import SuggestionsList from './components/SuggestionsList';
+import DomInspector from './components/DomInspector';
+import { HelpCircle, RefreshCw, Sparkles, AlertCircle } from 'lucide-react';
+
+function App() {
+  const [url, setUrl] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [result, setResult] = useState(null);
+
+  const handleRunAudit = async (targetUrl) => {
+    setIsLoading(true);
+    setErrorMessage('');
+    setUrl(targetUrl);
+    setResult(null);
+
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ url: targetUrl }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Unable to scan this website. Make sure the site is public and online.');
+      }
+
+      setResult(data);
+    } catch (err) {
+      console.error(err);
+      setErrorMessage(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setUrl('');
+    setIsLoading(false);
+    setErrorMessage('');
+    setResult(null);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col font-sans select-none pb-12 selection:bg-indigo-500/30 selection:text-white">
+      {/* Navigation */}
+      <Navbar onReset={handleReset} hasResult={!!result} />
+
+      {/* Main Container */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {!isLoading && !result && (
+          <UrlForm onSubmit={handleRunAudit} isLoading={isLoading} errorMessage={errorMessage} />
+        )}
+
+        {isLoading && (
+          <AnalysisLoader url={url} />
+        )}
+
+        {/* Dashboard Content Grid */}
+        
+        {result && (
+          <div className="space-y-6 py-8 animate-fade-in">
+            
+            {/* Header Status Bar */}
+            <div className="glass-panel px-6 py-4 rounded-2xl border border-gray-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-[10px] font-extrabold text-indigo-400 uppercase tracking-widest font-mono">Website Audit Complete</span>
+                <h2 className="text-lg font-bold text-white truncate max-w-lg">{result.url}</h2>
+              </div>
+
+              <div className="flex items-center space-x-2 text-xs">
+                <span className="text-gray-400">Audited:</span>
+                <span className="font-mono text-gray-200">
+                  {new Date(result.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+                <button
+                  onClick={handleReset}
+                  className="ml-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-gray-300 hover:text-indigo-400 transition-all flex items-center space-x-1"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Audit Another</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Scorecard Hero Panel */}
+            <ScoreCard review={result.review} />
+
+            {/* Side-by-Side: Screenshot View & Real DOM Stats */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left Column: Playwright Capture */}
+              <div className="lg:col-span-5 h-full">
+                <ScreenshotPreview 
+                  screenshotUrl={result.screenshotUrl} 
+                  title={result.domData?.pageTitle} 
+                />
+              </div>
+
+              {/* Right Column: DOM Counters */}
+              <div className="lg:col-span-7 space-y-6">
+                <DomStatsGrid domData={result.domData} />
+                
+                {/* Strengths & Improvements quick overview */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <StrengthsList strengths={result.review?.strengths} />
+                  <SuggestionsList suggestions={result.review?.suggestions} />
+                </div>
+              </div>
+            </div>
+
+            {/* Issues audit cards list */}
+            <IssuesList issues={result.review?.issues} />
+
+            {/* Deep DOM Inspector Tabs */}
+            <DomInspector domData={result.domData} />
+
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
+
+export default App;
