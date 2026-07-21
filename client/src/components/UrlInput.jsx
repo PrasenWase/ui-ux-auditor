@@ -2,6 +2,7 @@ import { useState } from "react";
 import Alert from "./Alert";
 import axios from "axios";
 import Report from "./Report";
+import { apiUrl } from "../config/api";
 
 function UrlInput() {
   const [url, setUrl] = useState("");
@@ -21,7 +22,7 @@ function UrlInput() {
     try {
       new URL(cleanUrl);
 
-      const response = await axios.post("http://localhost:5000/api/analyze", {
+      const response = await axios.post(apiUrl("/api/analyze"), {
         url: cleanUrl,
       });
 

@@ -10,6 +10,7 @@ import StrengthsList from './components/StrengthsList';
 import SuggestionsList from './components/SuggestionsList';
 import DomInspector from './components/DomInspector';
 import { RefreshCw } from 'lucide-react';
+import { apiUrl } from './config/api';
 
 function App() {
   const [url, setUrl] = useState('');
@@ -44,7 +45,7 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch('/api/analyze', {
+      const response = await fetch(apiUrl('/api/analyze'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

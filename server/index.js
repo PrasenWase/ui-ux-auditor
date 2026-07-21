@@ -11,6 +11,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
 
@@ -69,7 +70,8 @@ app.post('/api/analyze', async (req, res) => {
     const reviewResult = await analyzeWebsiteWithGemini(domData, screenshotResult.base64);
 
     // Build absolute URL for client
-    const screenshotFullUrl = `http://localhost:${PORT}${screenshotResult.relativeUrl}`;
+    const publicBaseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+    const screenshotFullUrl = `${publicBaseUrl}${screenshotResult.relativeUrl}`;
 
     console.log('[API Success] Analysis completed successfully.');
     res.json({

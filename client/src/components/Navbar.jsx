@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sparkles, Cpu, RefreshCw, Sun, Moon } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 export default function Navbar({ onReset, hasResult, theme, onToggleTheme }) {
   const [serverOnline, setServerOnline] = useState(false);
@@ -8,7 +9,7 @@ export default function Navbar({ onReset, hasResult, theme, onToggleTheme }) {
   useEffect(() => {
     async function checkHealth() {
       try {
-        const res = await fetch('/api/health');
+        const res = await fetch(apiUrl('/api/health'));
         if (res.ok) {
           setServerOnline(true);
         } else {
