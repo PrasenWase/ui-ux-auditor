@@ -6,12 +6,12 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.0-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Playwright](https://img.shields.io/badge/Playwright-1.40+-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
-[![Ollama](https://img.shields.io/badge/Ollama-qwen2.5:3b-000000?style=for-the-badge&logo=ollama&logoColor=white)](https://ollama.com/)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.0_Flash-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 An intelligent, full-stack web application that performs automated **UI/UX, Accessibility (A11y), SEO, and Visual Hierarchy audits** for any website URL. 
 
-Powered by **Playwright browser automation**, custom real-time **DOM inspection algorithms**, and local **Ollama AI models (`qwen2.5:3b`)**, this tool delivers detailed scorecards, structured issue logs, strengths analysis, actionable UI recommendations, and interactive DOM inspection.
+Powered by **Playwright browser automation**, custom real-time **DOM inspection algorithms**, and **Google Gemini AI (`gemini-2.0-flash`)**, this tool delivers detailed scorecards, structured issue logs, strengths analysis, actionable UI recommendations, and interactive DOM inspection.
 
 ---
 
@@ -19,7 +19,7 @@ Powered by **Playwright browser automation**, custom real-time **DOM inspection 
 
 - 📸 **Automated Full-Page Screenshot Capture**: Renders target URLs in a headless Playwright Chromium instance and captures full-resolution page screenshots.
 - 🔍 **Real DOM Extraction Engine**: Analyzes structural markup, heading hierarchies ($H1-H6$), link validation, alt text presence, interactive buttons, form input controls, and contrast ratios.
-- 🤖 **Local AI UI Evaluation**: Uses Ollama with `qwen2.5:3b` (or Gemini AI) to perform hallucination-free audits grounded strictly in actual extracted DOM data and visual layouts.
+- 🤖 **Google Gemini AI UI Evaluation**: Uses `@google/generative-ai` with `gemini-2.0-flash` to perform hallucination-free audits grounded strictly in actual extracted DOM data and visual layouts.
 - 📊 **Comprehensive Scorecards**: Generates granular numerical scores (0–10) across key vectors:
   - Overall UX
   - Visual Design / UI Layout
@@ -46,7 +46,7 @@ flowchart TD
     C -->|Capture Full Page| D[📸 Full-Page Screenshot]
     C -->|Extract DOM Metrics| E[🔍 Real DOM Data Extractor]
     E --> F[headings, buttons, links, images, inputs, a11y]
-    D --> G[🤖 Ollama AI Engine qwen2.5:3b]
+    D --> G[🤖 Google Gemini AI Engine gemini-2.0-flash]
     F --> G
     G -->|Structured Evaluation JSON| H[📊 Comprehensive UI/UX Audit]
     H -->|Response| I[🖥️ React 19 Frontend Dashboard]
@@ -69,7 +69,7 @@ flowchart TD
 ### Backend
 - **Runtime**: [Node.js](https://nodejs.org/) + [Express 5](https://expressjs.com/)
 - **Browser Automation**: [Playwright Chromium](https://playwright.dev/)
-- **AI Intelligence**: [Ollama](https://ollama.com/) (`qwen2.5:3b` model) / Google Generative AI SDK
+- **AI Intelligence**: [Google Generative AI SDK (`@google/generative-ai`)](https://ai.google.dev/)
 - **Utilities**: `dotenv`, `cors`, `path`
 
 ---
@@ -80,11 +80,7 @@ flowchart TD
 
 Before starting, ensure you have the following installed:
 1. **Node.js** (`v18.0.0` or higher) & `npm`
-2. **Ollama** installed locally ([Download Ollama](https://ollama.com/download))
-   - Pull the required model:
-     ```bash
-     ollama pull qwen2.5:3b
-     ```
+2. **Google Gemini API Key** (from [Google AI Studio](https://aistudio.google.com/))
 
 ---
 
@@ -118,8 +114,7 @@ cd ai-ui-reviewer
    Create a `.env` file in the `server` directory:
    ```env
    PORT=5000
-   OLLAMA_HOST=http://127.0.0.1:11434
-   # Optional: GEMINI_API_KEY=your_gemini_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
 5. Start the backend dev server:
@@ -240,11 +235,11 @@ ai-ui-reviewer/
 │   ├── package.json
 │   └── vite.config.js
 │
-├── server/                     # Backend API Server (Express + Playwright + Ollama)
+├── server/                     # Backend API Server (Express + Playwright + Gemini AI)
 │   ├── screenshots/            # Saved screenshot captures
 │   ├── services/
 │   │   ├── domExtractor.js      # Headless DOM metrics extraction script
-│   │   ├── ollamaService.js     # AI prompt orchestration & Ollama engine
+│   │   ├── geminiService.js     # AI prompt orchestration & Gemini AI engine
 │   │   └── screenshotService.js # Playwright screenshot capture service
 │   ├── utils/
 │   │   └── validateUrl.js       # URL validation & normalization helper

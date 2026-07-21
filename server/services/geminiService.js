@@ -1,18 +1,19 @@
-const { Ollama } = require('ollama');
-
-const ollama = new Ollama({
-  host: process.env.OLLAMA_HOST || 'http://127.0.0.1:11434'
-});
-
-const DEFAULT_MODEL = 'qwen2.5:3b';
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 /**
- * Evaluates the website using Ollama qwen2.5:3b or fallback analysis engine based on actual DOM data.
+ * Evaluates website UI, UX, Accessibility, and SEO using Google Gemini API.
  * @param {Object} domData Real extracted DOM metrics
- * @param {string} screenshotBase64 Base64 screenshot
- * @returns {Promise<Object>} Review results
+ * @param {string} screenshotBase64 Base64 screenshot (optional)
+ * @returns {Promise<Object>} Structured review results matching exact UI schema
  */
-async function analyzeWebsiteWithOllama(domData, screenshotBase64) {
+async function analyzeWebsiteWithGemini(domData, screenshotBase64) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    console.warn('[Gemini AI] GEMINI_API_KEY not found in environment. Using DOM-based fallback review.');
+    return generateDeterministicFallbackReview(domData);
+  }
+
   const domSummaryString = JSON.stringify({
     title: domData.pageTitle,
     language: domData.language,
@@ -83,38 +84,37 @@ DO NOT INCLUDE ANY MARKDOWN WRAPPERS OR TEXT OUTSIDE THE JSON OBJECT.
 `;
 
   try {
-    console.log(`[Ollama] Requesting analysis using model "${DEFAULT_MODEL}"...`);
+    console.log('[Gemini AI] Requesting UI analysis using Google Gemini model "gemini-2.0-flash"...');
     
-    // Prepare message with optional vision base64 image
-    const messages = [
-      {
-        role: 'user',
-        content: prompt,
-        ...(screenshotBase64 ? { images: [screenshotBase64] } : {})
-      }
-    ];
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
-    const response = await ollama.chat({
-      model: DEFAULT_MODEL,
-      messages,
-      stream: false,
-      options: {
-        temperature: 0.2
-      }
-    });
+    const contentParts = [prompt];
 
-    const responseContent = response.message?.content || '';
-    console.log(`[Ollama] Received response from Ollama (${responseContent.length} chars).`);
+    if (screenshotBase64) {
+      contentParts.push({
+        inlineData: {
+          data: screenshotBase64,
+          mimeType: 'image/png'
+        }
+      });
+    }
+
+    const result = await model.generateContent(contentParts);
+    const response = await result.response;
+    const responseContent = response.text();
+
+    console.log(`[Gemini AI] Received response from Gemini API (${responseContent.length} chars).`);
 
     const parsedJSON = cleanAndParseJSON(responseContent);
     if (parsedJSON && parsedJSON.scores && parsedJSON.issues) {
       return parsedJSON;
     } else {
-      console.warn(`[Ollama] Response could not be parsed cleanly. Using fallback analysis engine.`);
+      console.warn('[Gemini AI] Response could not be parsed cleanly. Using fallback analysis engine.');
       return generateDeterministicFallbackReview(domData);
     }
   } catch (err) {
-    console.error(`[Ollama] Error or service unreachable: ${err.message}. Using DOM-based fallback review.`);
+    console.error(`[Gemini AI] Error calling Gemini API (${err.message}). Using DOM-based fallback review.`);
     return generateDeterministicFallbackReview(domData);
   }
 }
@@ -126,10 +126,8 @@ function cleanAndParseJSON(rawText) {
   if (!rawText) return null;
 
   try {
-    // Direct parse
     return JSON.parse(rawText.trim());
   } catch (e) {
-    // Match json code block or first { to last }
     const jsonMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)\s*```/) || rawText.match(/(\{[\s\S]*\})/);
     if (jsonMatch && jsonMatch[1]) {
       try {
@@ -144,7 +142,7 @@ function cleanAndParseJSON(rawText) {
 
 /**
  * Deterministic review generator based 100% on real DOM data.
- * Used when Ollama is loading, offline, or returns malformed text.
+ * Used when Gemini API is loading, offline, or returns malformed text.
  */
 function generateDeterministicFallbackReview(dom) {
   const issues = [];
@@ -320,4 +318,4 @@ function generateDeterministicFallbackReview(dom) {
   };
 }
 
-module.exports = { analyzeWebsiteWithOllama };
+module.exports = { analyzeWebsiteWithGemini };

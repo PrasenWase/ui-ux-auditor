@@ -1,4 +1,3 @@
-import React from 'react'
 
 function Alert({message,type}) {
     if(!message)

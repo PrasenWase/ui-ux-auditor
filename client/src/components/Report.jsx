@@ -1,4 +1,3 @@
-import React from "react";
 import "./Report.css";
 
 function Report({ report }) {

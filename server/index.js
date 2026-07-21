@@ -1,10 +1,11 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { validateAndNormalizeUrl } = require('./utils/validateUrl');
 const { captureScreenshotAndPage } = require('./services/screenshotService');
 const { extractDomData } = require('./services/domExtractor');
-const { analyzeWebsiteWithOllama } = require('./services/ollamaService');
+const { analyzeWebsiteWithGemini } = require('./services/geminiService');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -63,9 +64,9 @@ app.post('/api/analyze', async (req, res) => {
     await browser.close();
     browser = null;
 
-    // Step 5: AI Evaluation using Ollama model "qwen2.5:3b"
-    console.log('[AI Review] Sending screenshot & DOM data to Ollama model "qwen2.5:3b"...');
-    const reviewResult = await analyzeWebsiteWithOllama(domData, screenshotResult.base64);
+    // Step 5: AI Evaluation using Google Gemini API
+    console.log('[AI Review] Sending screenshot & DOM data to Google Gemini API...');
+    const reviewResult = await analyzeWebsiteWithGemini(domData, screenshotResult.base64);
 
     // Build absolute URL for client
     const screenshotFullUrl = `http://localhost:${PORT}${screenshotResult.relativeUrl}`;
