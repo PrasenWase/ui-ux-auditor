@@ -26,6 +26,9 @@ app.get('/api/health', (req, res) => {
     service: 'AI Website UI Reviewer Backend'
   });
 });
+app.get('/', (req, res) => {
+  res.send('AI UI Reviewer Backend is running 🚀');
+});
 
 // Main Analysis Endpoint
 app.post('/api/analyze', async (req, res) => {
