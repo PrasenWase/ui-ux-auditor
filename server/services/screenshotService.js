@@ -17,6 +17,9 @@ async function captureScreenshotAndPage(targetUrl) {
   const screenshotPath = path.join(screenshotsDir, fileName);
 
   console.log(`[Playwright] Launching browser for: ${targetUrl}`);
+
+  console.log("[Playwright Executable]", chromium.executablePath());
+
   const browser = await chromium.launch({
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox']
