@@ -3,7 +3,7 @@ import { Globe, ArrowRight, ShieldCheck, Zap, AlertTriangle, Play } from 'lucide
 
 const PRESET_URLS = [
   { label: 'Hacker News', url: 'https://news.ycombinator.com' },
-  { label: 'GitHub', url: 'https://github.com' },
+  { label: 'Stripe', url: 'https://stripe.com' },
   { label: 'Example.com', url: 'https://example.com' },
   { label: 'Wikipedia', url: 'https://wikipedia.org' }
 ];
@@ -67,7 +67,7 @@ export default function UrlForm({ onSubmit, isLoading, errorMessage }) {
       {/* Main Input Form */}
       <div className="glass-panel p-3 sm:p-4 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-200 dark:border-slate-800 relative">
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-center gap-3">
-          
+
           <div className="relative flex-1 w-full">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Globe className="h-5 w-5 text-slate-400 dark:text-slate-500" />
@@ -88,11 +88,10 @@ export default function UrlForm({ onSubmit, isLoading, errorMessage }) {
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-sm flex items-center justify-center space-x-2 transition-all shadow-md ${
-              isLoading
+            className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-sm flex items-center justify-center space-x-2 transition-all shadow-md ${isLoading
                 ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed border border-slate-300 dark:border-slate-700'
                 : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/20 active:scale-[0.98]'
-            }`}
+              }`}
           >
             <span>{isLoading ? 'Analyzing...' : 'Run Analytics'}</span>
             {!isLoading && <ArrowRight className="w-4 h-4 ml-1 stroke-[2.5]" />}
