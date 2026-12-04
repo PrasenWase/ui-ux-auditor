@@ -9,6 +9,7 @@ import IssuesList from './components/IssuesList';
 import StrengthsList from './components/StrengthsList';
 import SuggestionsList from './components/SuggestionsList';
 import DomInspector from './components/DomInspector';
+import PromptGenerator from './components/PromptGenerator';
 import { RefreshCw } from 'lucide-react';
 import { apiUrl } from './config/api';
 
@@ -18,9 +19,9 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState(null);
 
-  // Theme State: 'light' or 'dark' (defaults to localStorage or light)
+  // Theme State: 'light' or 'dark' (defaults to midnight-sky 'dark')
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'light';
+    return localStorage.getItem('theme') || 'dark';
   });
 
   useEffect(() => {
@@ -145,6 +146,9 @@ function App() {
 
             {/* Issues audit cards list */}
             <IssuesList issues={result.review?.issues} />
+
+            {/* AI Prompt Generator */}
+            <PromptGenerator result={result} />
 
             {/* Deep DOM Inspector Tabs */}
             <DomInspector domData={result.domData} />

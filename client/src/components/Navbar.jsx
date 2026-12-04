@@ -25,22 +25,22 @@ export default function Navbar({ onReset, hasResult, theme, onToggleTheme }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-8 py-3.5 shadow-sm transition-colors duration-300">
+    <header className="sticky top-0 z-40 w-full bg-white/85 dark:bg-[#060c1d]/70 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/70 px-4 lg:px-8 py-3.5 shadow-sm dark:shadow-[0_4px_24px_-8px_rgba(2,6,23,0.7)] transition-colors duration-300">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
         {/* Logo */}
         <div className="flex items-center space-x-3 cursor-pointer" onClick={onReset}>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-900 to-blue-600 p-[1px] shadow-md shadow-slate-900/10 dark:shadow-blue-500/10">
-            <div className="w-full h-full bg-slate-900 rounded-[11px] flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-blue-400" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-slate-900 via-blue-600 to-sky-400 p-[1px] shadow-md shadow-slate-900/10 dark:shadow-sky-500/15">
+            <div className="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-sky-400" />
             </div>
           </div>
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-                UI<span className="text-blue-600 dark:text-blue-400">Reviewer</span>
+                UI<span className="text-blue-600 dark:text-sky-400">Reviewer</span>
               </span>
-              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-full shadow-2xs">
+              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 rounded-full shadow-2xs">
                 DevTools Analytics
               </span>
             </div>
