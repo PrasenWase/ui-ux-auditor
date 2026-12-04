@@ -27,27 +27,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Temporary route to trigger browser installation on Render
-app.get('/api/install-browser', (req, res) => {
-  const { exec } = require('child_process');
-  res.setHeader('Content-Type', 'text/plain');
-  res.write('Starting Playwright Chromium installation...\n');
-  
-  const child = exec('npx playwright install chromium');
-  
-  child.stdout.on('data', (data) => {
-    res.write(data);
-  });
-  
-  child.stderr.on('data', (data) => {
-    res.write(`Error: ${data}`);
-  });
-  
-  child.on('close', (code) => {
-    res.write(`\nFinished with code ${code}\n`);
-    res.end();
-  });
-});
 app.get('/', (req, res) => {
   res.send('AI UI Reviewer Backend is running 🚀');
 });
@@ -126,7 +105,7 @@ app.post('/api/analyze', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`=================================================`);
   console.log(`🚀 AI UI Reviewer Server running on http://localhost:${PORT}`);
   console.log(`=================================================`);
