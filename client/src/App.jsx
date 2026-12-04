@@ -11,7 +11,7 @@ import SuggestionsList from './components/SuggestionsList';
 import DomInspector from './components/DomInspector';
 import PromptGenerator from './components/PromptGenerator';
 import { RefreshCw } from 'lucide-react';
-import { apiUrl } from './config/api';
+import { apiUrl, ANALYSIS_TIMEOUT_MS } from './config/api';
 
 function App() {
   const [url, setUrl] = useState('');
@@ -45,6 +45,9 @@ function App() {
     setUrl(targetUrl);
     setResult(null);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
+
     try {
       const response = await fetch(apiUrl('/api/analyze'), {
         method: 'POST',
@@ -52,6 +55,7 @@ function App() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ url: targetUrl }),
+        signal: controller.signal,
       });
 
       const data = await response.json();
@@ -63,8 +67,13 @@ function App() {
       setResult(data);
     } catch (err) {
       console.error(err);
-      setErrorMessage(err.message);
+      if (err.name === 'AbortError') {
+        setErrorMessage('Website analysis timed out after 3 minutes. Please try again.');
+      } else {
+        setErrorMessage(err.message);
+      }
     } finally {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     }
   };

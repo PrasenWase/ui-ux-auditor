@@ -25,27 +25,33 @@ async function captureScreenshotAndPage(targetUrl) {
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
 
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-  });
-
-  const page = await context.newPage();
+  let page = null;
 
   try {
-    // Navigate with flexible wait strategy
-    await page.goto(targetUrl, {
-      waitUntil: 'domcontentloaded',
-      timeout: 30000
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     });
 
+    page = await context.newPage();
+
+    // Navigate with domcontentloaded and a sensible timeout
+    await page.goto(targetUrl, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000
+    });
+
+    // Wait briefly for network-idle where possible, without blocking indefinitely
+    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+
     // Short pause for dynamic CSS/fonts rendering
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(800);
 
     console.log(`[Playwright] Capturing full-page screenshot...`);
     const imageBuffer = await page.screenshot({
       path: screenshotPath,
-      fullPage: true
+      fullPage: true,
+      timeout: 30000
     });
 
     const base64 = imageBuffer.toString('base64');
@@ -59,7 +65,10 @@ async function captureScreenshotAndPage(targetUrl) {
       page
     };
   } catch (err) {
-    await browser.close();
+    if (page) {
+      await page.close().catch(() => {});
+    }
+    await browser.close().catch(() => {});
     throw new Error(`Failed to capture website: ${err.message}`);
   }
 }
